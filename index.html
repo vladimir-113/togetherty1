@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TogetherTy</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#0D0D0F;color:#F0EDE6;font-family:'Manrope',sans-serif;overflow-x:hidden;}
+.app{max-width:390px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.screen{display:none;flex-direction:column;min-height:100vh;animation:fadeIn .2s ease;}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.accent{color:#E8C97A;}
+.top-bar{padding:16px 20px 0;display:flex;align-items:center;gap:12px;}
+.back-btn{width:36px;height:36px;border-radius:50%;border:1px solid #2A2A2E;background:#1A1A1E;color:#F0EDE6;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.screen-title{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:400;color:#555;letter-spacing:.06em;text-transform:uppercase;}
+.hero{padding:32px 20px 16px;flex:1;display:flex;flex-direction:column;justify-content:center;}
+.plate-icon{width:64px;height:64px;background:#1A1A1E;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;border:1px solid #2A2A2E;}
+.logo{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:600;letter-spacing:-.02em;margin-bottom:4px;}
+.city-label{font-family:'Unbounded',sans-serif;font-size:11px;color:#444;margin-bottom:28px;letter-spacing:.02em;}
+.hero-title{font-size:22px;font-weight:600;line-height:1.4;margin-bottom:10px;}
+.hero-sub{font-size:14px;color:#666;line-height:1.7;margin-bottom:32px;}
+.social-proof{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.avatars{display:flex;}
+.av-sm{width:28px;height:28px;border-radius:50%;border:2px solid #0D0D0F;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-left:-6px;}
+.av-sm:first-child{margin-left:0;}
+.content{padding:0 20px;flex:1;}
+.step-label{font-size:11px;color:#E8C97A;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:6px;}
+.big-q{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:600;line-height:1.4;margin-bottom:20px;}
+.hint{font-size:12px;color:#555;margin-bottom:16px;line-height:1.5;}
+.field-label{font-size:12px;color:#666;margin-bottom:8px;font-weight:500;}
+.name-input{background:#1A1A1E;border:1px solid #2A2A2E;border-radius:12px;padding:14px 16px;font-family:'Manrope',sans-serif;font-size:15px;color:#F0EDE6;width:100%;margin-bottom:20px;outline:none;transition:border-color .15s;}
+.name-input:focus{border-color:#E8C97A;}
+.name-input::placeholder{color:#333;}
+.age-row{display:flex;gap:8px;margin-bottom:24px;}
+.age-btn{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #2A2A2E;background:#1A1A1E;color:#666;font-family:'Manrope',sans-serif;font-size:12px;cursor:pointer;transition:all .15s;text-align:center;}
+.age-btn.sel{background:#1E1B10;border-color:#E8C97A;color:#E8C97A;font-weight:600;}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.tag{padding:8px 13px;border-radius:100px;border:1px solid #2A2A2E;background:#1A1A1E;font-size:13px;color:#888;cursor:pointer;transition:all .15s;user-select:none;}
+.tag.sel{background:#E8C97A;border-color:#E8C97A;color:#0D0D0F;font-weight:600;}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.type-card{padding:14px;border-radius:14px;border:1px solid #2A2A2E;background:#1A1A1E;cursor:pointer;transition:all .15s;text-align:center;}
+.type-card.sel{border-color:#E8C97A;background:#1E1B10;}
+.type-icon{font-size:22px;margin-bottom:6px;}
+.type-name{font-size:12px;font-weight:600;color:#F0EDE6;margin-bottom:3px;}
+.type-desc{font-size:10px;color:#555;line-height:1.4;}
+.progress-dots{display:flex;gap:6px;justify-content:center;padding:14px 0;}
+.dot{width:6px;height:6px;border-radius:50%;background:#1F1F23;transition:all .2s;}
+.dot.active{background:#E8C97A;width:18px;border-radius:3px;}
+.dot.done{background:#3A3020;}
+.price-card{background:#1A1A1E;border:1px solid #2A2A2E;border-radius:16px;padding:18px;margin-bottom:14px;}
+.price-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1F1F23;font-size:13px;color:#666;}
+.price-row:last-child{border-bottom:none;}
+.price-row .val{color:#F0EDE6;font-weight:500;}
+.price-total{display:flex;justify-content:space-between;align-items:center;padding-top:14px;margin-top:6px;border-top:1px solid #2A2A2E;}
+.price-total .lbl{font-size:14px;font-weight:600;}
+.price-total .amt{font-family:'Unbounded',sans-serif;font-size:22px;color:#E8C97A;}
+.info-note{display:flex;gap:10px;align-items:flex-start;padding:12px;background:#1A1A1E;border-radius:12px;border:1px solid #2A2A2E;margin-bottom:10px;}
+.info-note-text{font-size:12px;color:#555;line-height:1.6;}
+.footer{padding:16px 20px 24px;display:flex;flex-direction:column;gap:10px;}
+.btn-main{background:#E8C97A;color:#0D0D0F;border:none;border-radius:14px;padding:16px;font-family:'Manrope',sans-serif;font-size:15px;font-weight:700;width:100%;cursor:pointer;transition:opacity .15s;}
+.btn-main:active{opacity:.85;}
+.btn-main:disabled{opacity:.4;cursor:not-allowed;}
+.btn-out{background:transparent;color:#666;border:1px solid #2A2A2E;border-radius:14px;padding:14px;font-family:'Manrope',sans-serif;font-size:14px;width:100%;cursor:pointer;transition:all .15s;}
+.btn-out:hover{border-color:#444;color:#F0EDE6;}
+.success-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;flex:1;}
+.success-icon{width:80px;height:80px;background:#E8C97A18;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:24px;border:2px solid #E8C97A33;}
+.timer-block{background:#1A1A1E;border:1px solid #2A2A2E;border-radius:16px;padding:20px;text-align:center;margin-bottom:16px;width:100%;}
+.timer-label{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+.timer-digits{display:flex;gap:6px;justify-content:center;align-items:center;}
+.t-unit{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.t-num{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:600;color:#E8C97A;background:#0D0B00;border-radius:10px;padding:8px 12px;min-width:54px;text-align:center;}
+.t-lbl{font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.05em;}
+.t-sep{font-family:'Unbounded',sans-serif;font-size:20px;color:#333;margin-top:-8px;}
+.section-head{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin:20px 0 10px;}
+.member-card{background:#1A1A1E;border:1px solid #2A2A2E;border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.av-a{background:#E8C97A22;color:#E8C97A;}
+.av-b{background:#7A9CE822;color:#7A9CE8;}
+.av-c{background:#7AE8B222;color:#7AE8B2;}
+.av-d{background:#E87A9C22;color:#E87A9C;}
+.av-e{background:#C97AE822;color:#C97AE8;}
+.member-info{flex:1;min-width:0;}
+.member-name{font-size:13px;font-weight:600;margin-bottom:3px;}
+.chips{display:flex;gap:4px;flex-wrap:wrap;}
+.chip{font-size:10px;padding:2px 7px;border-radius:5px;background:#141414;border:1px solid #222;color:#666;}
+.match-badge{font-size:11px;font-weight:700;color:#E8C97A;background:#E8C97A18;padding:3px 7px;border-radius:6px;flex-shrink:0;}
+.q-card{background:#1A1A1E;border:1px solid #2A2A2E;border-radius:16px;padding:18px;margin-bottom:14px;cursor:pointer;}
+.q-hint{font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.q-text{font-size:15px;font-weight:500;line-height:1.6;color:#F0EDE6;}
+.info-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #141414;font-size:13px;}
+.info-icon{font-size:16px;width:22px;text-align:center;flex-shrink:0;}
+.info-lbl{color:#555;flex:1;}
+.info-val{color:#F0EDE6;font-weight:500;font-size:13px;text-align:right;}
+.nav-bar{display:flex;border-top:1px solid #141414;background:#0D0D0F;}
+.nav-item{flex:1;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:9px;color:#333;transition:color .15s;border:none;background:none;font-family:'Manrope',sans-serif;letter-spacing:.03em;}
+.nav-item span:first-child{font-size:18px;}
+.nav-item.active{color:#E8C97A;}
+.sel-count{font-size:11px;color:#555;margin-top:-10px;margin-bottom:14px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- WELCOME -->
+  <div class="screen active" id="s-welcome">
+    <div class="hero">
+      <div class="plate-icon">🍽</div>
+      <div class="logo"><span class="accent">Fork</span>ies</div>
+      <div class="city-label">Рязань</div>
+      <div class="hero-title">6 незнакомцев.<br>Один стол.<br>Среда в 19:30.</div>
+      <div class="hero-sub">Алгоритм подберёт компанию по интересам. Никаких свайпов — только живое общение.</div>
+      <div class="social-proof">
+        <div class="avatars">
+          <div class="av-sm" style="background:#E8C97A22;color:#E8C97A;">А</div>
+          <div class="av-sm" style="background:#7A9CE822;color:#7A9CE8;">М</div>
+          <div class="av-sm" style="background:#7AE8B222;color:#7AE8B2;">С</div>
+          <div class="av-sm" style="background:#E87A9C22;color:#E87A9C;">К</div>
+        </div>
+        <div style="font-size:12px;color:#555;">+48 участников в этом месяце</div>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-main" onclick="go('s-name')">Найти компанию →</button>
+      <button class="btn-out" onclick="go('s-dashboard')">Мои ужины</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: NAME -->
+  <div class="screen" id="s-name">
+    <div class="top-bar">
+      <button class="back-btn" onclick="go('s-welcome')">←</button>
+      <div class="screen-title">Анкета</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="content" style="padding-top:8px;">
+      <div class="step-label">Шаг 1 из 4</div>
+      <div class="big-q">Как тебя зовут?</div>
+      <input class="name-input" id="inp-name" placeholder="Имя" type="text" autocomplete="given-name"/>
+      <div class="hint">Другим участникам будет видно только имя</div>
+      <div class="field-label">Возраст</div>
+      <div class="age-row">
+        <button class="age-btn" onclick="selAge(this,'18-24')">18–24</button>
+        <button class="age-btn" onclick="selAge(this,'25-34')">25–34</button>
+        <button class="age-btn" onclick="selAge(this,'35-44')">35–44</button>
+        <button class="age-btn" onclick="selAge(this,'45+')">45+</button>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-main" id="btn-name-next" onclick="toInterests()">Дальше</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: INTERESTS -->
+  <div class="screen" id="s-interests">
+    <div class="top-bar">
+      <button class="back-btn" onclick="go('s-name')">←</button>
+      <div class="screen-title">Интересы</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="content" style="padding-top:8px;">
+      <div class="step-label">Шаг 2 из 4</div>
+      <div class="big-q">Что тебе интересно?</div>
+      <div class="hint">Выбери 3–6 тем — по ним подберём компанию</div>
+      <div class="tags-wrap" id="interests-tags">
+        <div class="tag" data-val="кино" onclick="toggleInt(this)">🎬 Кино</div>
+        <div class="tag" data-val="музыка" onclick="toggleInt(this)">🎵 Музыка</div>
+        <div class="tag" data-val="путешествия" onclick="toggleInt(this)">✈️ Путешествия</div>
+        <div class="tag" data-val="технологии" onclick="toggleInt(this)">💻 Технологии</div>
+        <div class="tag" data-val="еда" onclick="toggleInt(this)">🍕 Еда</div>
+        <div class="tag" data-val="книги" onclick="toggleInt(this)">📚 Книги</div>
+        <div class="tag" data-val="спорт" onclick="toggleInt(this)">🏃 Спорт</div>
+        <div class="tag" data-val="искусство" onclick="toggleInt(this)">🎨 Искусство</div>
+        <div class="tag" data-val="природа" onclick="toggleInt(this)">🌿 Природа</div>
+        <div class="tag" data-val="игры" onclick="toggleInt(this)">🎮 Игры</div>
+        <div class="tag" data-val="бизнес" onclick="toggleInt(this)">💼 Бизнес</div>
+        <div class="tag" data-val="йога" onclick="toggleInt(this)">🧘 Йога/ЗОЖ</div>
+        <div class="tag" data-val="животные" onclick="toggleInt(this)">🐾 Животные</div>
+        <div class="tag" data-val="наука" onclick="toggleInt(this)">🔬 Наука</div>
+        <div class="tag" data-val="фото" onclick="toggleInt(this)">📷 Фото</div>
+        <div class="tag" data-val="кулинария" onclick="toggleInt(this)">👨‍🍳 Кулинария</div>
+      </div>
+      <div class="sel-count" id="int-count">Выбрано: 0</div>
+    </div>
+    <div class="footer">
+      <button class="btn-main" id="btn-int-next" onclick="go('s-type')" disabled>Дальше</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: TYPE -->
+  <div class="screen" id="s-type">
+    <div class="top-bar">
+      <button class="back-btn" onclick="go('s-interests')">←</button>
+      <div class="screen-title">О себе</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot done"></div><div class="dot active"></div><div class="dot"></div>
+    </div>
+    <div class="content" style="padding-top:8px;">
+      <div class="step-label">Шаг 3 из 4</div>
+      <div class="big-q">Как ты в компании?</div>
+      <div class="type-grid">
+        <div class="type-card" data-val="introvert" onclick="selType(this)">
+          <div class="type-icon">🌙</div>
+          <div class="type-name">Интроверт</div>
+          <div class="type-desc">Слушаю больше, чем говорю</div>
+        </div>
+        <div class="type-card" data-val="extrovert" onclick="selType(this)">
+          <div class="type-icon">☀️</div>
+          <div class="type-name">Экстраверт</div>
+          <div class="type-desc">Легко завожу разговор</div>
+        </div>
+        <div class="type-card" data-val="ambivert" onclick="selType(this)">
+          <div class="type-icon">⚖️</div>
+          <div class="type-name">Амбиверт</div>
+          <div class="type-desc">По настроению</div>
+        </div>
+        <div class="type-card" data-val="life_soul" onclick="selType(this)">
+          <div class="type-icon">🔥</div>
+          <div class="type-name">Душа компании</div>
+          <div class="type-desc">Всегда в центре событий</div>
+        </div>
+      </div>
+      <div class="field-label" style="margin-bottom:10px;">Цель визита</div>
+      <div class="tags-wrap" id="goal-tags">
+        <div class="tag" data-val="friends" onclick="selGoal(this)">👥 Новые друзья</div>
+        <div class="tag" data-val="networking" onclick="selGoal(this)">💼 Нетворкинг</div>
+        <div class="tag" data-val="fun" onclick="selGoal(this)">🎉 Просто весело провести вечер</div>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-main" id="btn-type-next" onclick="go('s-payment')" disabled>Дальше</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: PAYMENT -->
+  <div class="screen" id="s-payment">
+    <div class="top-bar">
+      <button class="back-btn" onclick="go('s-type')">←</button>
+      <div class="screen-title">Оплата</div>
+    </div>
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot active"></div>
+    </div>
+    <div class="content" style="padding-top:16px;">
+      <div class="step-label">Шаг 4 из 4</div>
+      <div class="big-q">Подтверди участие</div>
+      <div class="price-card">
+        <div class="price-row"><span>Формат</span><span class="val">Ужин с незнакомцами</span></div>
+        <div class="price-row"><span>Дата</span><span class="val" id="pay-date">Среда</span></div>
+        <div class="price-row"><span>Время</span><span class="val">19:30</span></div>
+        <div class="price-row"><span>Участников за столом</span><span class="val">6 человек</span></div>
+        <div class="price-row"><span>Еда и напитки</span><span class="val">Оплачивается отдельно</span></div>
+        <div class="price-total">
+          <span class="lbl">Оргсбор</span>
+          <span class="amt">500 ₽</span>
+        </div>
+      </div>
+      <div class="info-note">
+        <span style="font-size:16px;">ℹ️</span>
+        <div class="info-note-text">За 24 часа до ужина получишь адрес ресторана и список участников. Отмена возможна не позднее чем за 24 часа.</div>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-main" onclick="submitForm()">Оплатить 500 ₽</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="screen" id="s-success">
+    <div class="success-wrap">
+      <div class="success-icon">🎉</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:20px;font-weight:600;margin-bottom:10px;line-height:1.3;">Ты в игре!</div>
+      <div style="font-size:14px;color:#666;line-height:1.7;margin-bottom:28px;max-width:280px;">Алгоритм подбирает компанию. За 24 часа до ужина пришлём адрес и список участников</div>
+      <div class="timer-block">
+        <div class="timer-label">До ужина</div>
+        <div class="timer-digits">
+          <div class="t-unit"><div class="t-num" id="t-d">02</div><div class="t-lbl">дней</div></div>
+          <div class="t-sep">:</div>
+          <div class="t-unit"><div class="t-num" id="t-h">14</div><div class="t-lbl">часов</div></div>
+          <div class="t-sep">:</div>
+          <div class="t-unit"><div class="t-num" id="t-m">37</div><div class="t-lbl">минут</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="btn-main" onclick="go('s-dashboard')">Посмотреть детали</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="screen" id="s-dashboard">
+    <div style="padding:20px 20px 8px;">
+      <div style="font-family:'Unbounded',sans-serif;font-size:18px;font-weight:600;margin-bottom:2px;"><span class="accent">Fork</span>ies</div>
+      <div style="font-size:11px;color:#444;">Рязань</div>
+    </div>
+    <div class="content" style="overflow-y:auto;flex:1;padding-bottom:16px;">
+      <div class="section-head">Ближайший ужин</div>
+      <div class="info-row"><span class="info-icon">📅</span><span class="info-lbl">Дата</span><span class="info-val" id="dash-date">Среда, 18 июня</span></div>
+      <div class="info-row"><span class="info-icon">🕢</span><span class="info-lbl">Время</span><span class="info-val">19:30</span></div>
+      <div class="info-row"><span class="info-icon">📍</span><span class="info-lbl">Ресторан</span><span class="info-val" style="color:#444;font-size:12px;">Сообщим за 24 часа</span></div>
+      <div class="section-head">Твоя компания</div>
+      <div class="member-card"><div class="avatar av-a">А</div><div class="member-info"><div class="member-name">Алиса</div><div class="chips"><div class="chip">Кино</div><div class="chip">Путешествия</div><div class="chip">Йога</div></div></div><div class="match-badge">95%</div></div>
+      <div class="member-card"><div class="avatar av-b">М</div><div class="member-info"><div class="member-name">Михаил</div><div class="chips"><div class="chip">Технологии</div><div class="chip">Бизнес</div></div></div><div class="match-badge">88%</div></div>
+      <div class="member-card"><div class="avatar av-c">С</div><div class="member-info"><div class="member-name">Света</div><div class="chips"><div class="chip">Книги</div><div class="chip">Искусство</div></div></div><div class="match-badge">82%</div></div>
+      <div class="member-card"><div class="avatar av-d">К</div><div class="member-info"><div class="member-name">Катя</div><div class="chips"><div class="chip">Спорт</div><div class="chip">ЗОЖ</div></div></div><div class="match-badge">79%</div></div>
+      <div class="member-card"><div class="avatar av-e">Н</div><div class="member-info"><div class="member-name">Никита</div><div class="chips"><div class="chip">Музыка</div><div class="chip">Кино</div></div></div><div class="match-badge">76%</div></div>
+      <div class="section-head">Карточки вопросов</div>
+      <div class="q-card" onclick="nextQ()">
+        <div class="q-hint">Нажми чтобы следующий вопрос →</div>
+        <div class="q-text" id="q-text">Какое место в мире ты хочешь посетить и почему ещё не был там?</div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-item" onclick="go('s-welcome')"><span>🏠</span><span>Главная</span></button>
+      <button class="nav-item active"><span>🍽</span><span>Мой ужин</span></button>
+      <button class="nav-item"><span>👤</span><span>Профиль</span></button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.expand(); tg.setHeaderColor('#0D0D0F'); tg.setBackgroundColor('#0D0D0F'); }
+
+const state = { name:'', age_range:'', interests:[], temperament:'', goal:'' };
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function selAge(el, val) {
+  document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+  state.age_range = val;
+}
+
+function toInterests() {
+  const name = document.getElementById('inp-name').value.trim();
+  if (!name) { document.getElementById('inp-name').focus(); return; }
+  if (!state.age_range) return;
+  state.name = name;
+  go('s-interests');
+}
+
+function toggleInt(el) {
+  const val = el.dataset.val;
+  if (el.classList.contains('sel')) {
+    el.classList.remove('sel');
+    state.interests = state.interests.filter(v => v !== val);
+  } else {
+    if (state.interests.length >= 6) return;
+    el.classList.add('sel');
+    state.interests.push(val);
+  }
+  const c = state.interests.length;
+  document.getElementById('int-count').textContent = 'Выбрано: ' + c;
+  document.getElementById('btn-int-next').disabled = c < 3;
+}
+
+function selType(el) {
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  state.temperament = el.dataset.val;
+  checkTypeNext();
+}
+
+function selGoal(el) {
+  document.querySelectorAll('#goal-tags .tag').forEach(t => t.classList.remove('sel'));
+  el.classList.add('sel');
+  state.goal = el.dataset.val;
+  checkTypeNext();
+}
+
+function checkTypeNext() {
+  document.getElementById('btn-type-next').disabled = !state.temperament || !state.goal;
+}
+
+function getNextWed() {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = (3 - day + 7) % 7 || 7;
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+
+function submitForm() {
+  const payload = JSON.stringify(state);
+  if (tg?.sendData) {
+    tg.sendData(payload);
+  } else {
+    console.log('Data:', payload);
+    go('s-success');
+    startTimer();
+  }
+  go('s-success');
+  startTimer();
+}
+
+function startTimer() {
+  function tick() {
+    const now = new Date();
+    const wed = getNextWed();
+    wed.setHours(19,30,0,0);
+    const diff = wed - now;
+    if (diff <= 0) return;
+    const days  = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins  = Math.floor((diff % 3600000) / 60000);
+    document.getElementById('t-d').textContent = String(days).padStart(2,'0');
+    document.getElementById('t-h').textContent = String(hours).padStart(2,'0');
+    document.getElementById('t-m').textContent = String(mins).padStart(2,'0');
+  }
+  tick();
+  setInterval(tick, 30000);
+}
+
+const QUESTIONS = [
+  'Какое место в мире ты хочешь посетить и почему ещё не был там?',
+  'Если бы ты мог освоить любой навык за одну ночь — что бы выбрал?',
+  'Что ты делал последний раз первый раз в жизни?',
+  'Какой совет ты бы дал себе 5 лет назад?',
+  'Что тебя по-настоящему вдохновляет прямо сейчас?',
+  'Если бы ты не работал там, где работаешь — чем бы занимался?',
+  'Какой фильм или книга изменили твой взгляд на что-то?',
+  'Что для тебя значит идеальный вечер?',
+  'О чём ты чаще всего думаешь перед сном?',
+  'Если бы ты запустил свой проект — что бы это было?',
+];
+let qi = 0;
+function nextQ() {
+  qi = (qi + 1) % QUESTIONS.length;
+  document.getElementById('q-text').textContent = QUESTIONS[qi];
+}
+
+// Дата ужина
+const wed = getNextWed();
+const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const wedStr = `Среда, ${wed.getDate()} ${months[wed.getMonth()]}`;
+document.getElementById('pay-date').textContent = wedStr;
+document.getElementById('dash-date').textContent = wedStr;
+</script>
+</body>
+</html>
