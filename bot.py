@@ -19,9 +19,9 @@ from matcher import match_groups
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-WEBAPP_URL = os.getenv("WEBAPP_URL", "")
-ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
+BOT_TOKEN = os.getenv("8795240870:AAH9IqDwnj-WGYOBRf4uNHshObKEPRSwClQ", "")
+WEBAPP_URL = os.getenv("https://vladimir-113.github.io/together1/index.html", "")
+ADMIN_ID = int(os.getenv("5227851737", "0"))
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
